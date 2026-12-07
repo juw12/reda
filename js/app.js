@@ -7,6 +7,7 @@ import { renderPattern } from './views/pattern.js';
 import { renderTests, renderTest, renderLook, stopTimer } from './views/tests.js';
 import { renderCare } from './views/care.js';
 import { renderReport, renderSettings, loadDemo } from './views/report.js';
+import { renderCheck, renderSorter } from './views/check.js';
 
 const TABS = [
   { route: '', key: 'tabToday', icon: 'today' },
@@ -16,10 +17,11 @@ const TABS = [
 ];
 
 function applyTheme() {
-  const { theme, lang } = prefs.get();
+  const { theme, lang, size } = prefs.get();
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.lang = lang;
+  document.documentElement.dataset.size = size === 'large' ? 'large' : 'normal';
   $('meta[name="theme-color"]').setAttribute('content', dark ? '#171513' : '#f6f1ea');
 }
 
@@ -32,7 +34,7 @@ function chrome(route) {
     </a>
     <a class="icon-btn" href="#/settings" aria-label="${esc(t('settings'))}">${icon('gear')}</a>`;
   $('#tabbar').innerHTML = TABS.map((tab) => {
-    const active = top === tab.route || (tab.route === '' && top === 'log') || (tab.route === 'tests' && top === 'look') || (tab.route === 'pattern' && top === 'report');
+    const active = top === tab.route || (tab.route === '' && (top === 'log' || top === 'check')) || (tab.route === 'tests' && top === 'look') || (tab.route === 'pattern' && (top === 'report' || top === 'sorter'));
     return `<a href="#/${tab.route}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${icon(tab.icon, 22)}<span>${esc(t(tab.key))}</span></a>`;
   }).join('');
   $('.skip-link').textContent = t('skip');
@@ -54,12 +56,20 @@ function onboarding(main) {
         <label><input type="radio" name="ob-lang" value="id" ${prefs.get().lang === 'id' ? 'checked' : ''}><span>Bahasa Indonesia</span></label>
         <label><input type="radio" name="ob-lang" value="en" ${prefs.get().lang === 'en' ? 'checked' : ''}><span>English</span></label>
       </div>
+      <div class="seg lang-seg" role="group" aria-label="${esc(t('textSize'))}">
+        <label><input type="radio" name="ob-size" value="normal" ${prefs.get().size === 'large' ? '' : 'checked'}><span>${esc(t('sizeNormal'))}</span></label>
+        <label><input type="radio" name="ob-size" value="large" ${prefs.get().size === 'large' ? 'checked' : ''}><span class="size-large">${esc(t('sizeLarge'))}</span></label>
+      </div>
       <button class="btn primary wide" id="ob-start">${esc(t('obStart'))}</button>
       <button class="btn ghost wide" id="ob-demo">${esc(t('obDemo'))}</button>
       <p class="muted small">${esc(t('obNote'))}</p>
     </div>`;
   main.querySelectorAll('input[name="ob-lang"]').forEach((input) => input.addEventListener('change', () => {
     prefs.set({ lang: input.value });
+    route();
+  }));
+  main.querySelectorAll('input[name="ob-size"]').forEach((input) => input.addEventListener('change', () => {
+    prefs.set({ size: input.value });
     route();
   }));
   $('#ob-start').addEventListener('click', () => {
@@ -91,6 +101,12 @@ function route() {
   switch (top) {
     case 'log':
       renderLog(main, /^\d{4}-\d{2}-\d{2}$/.test(arg || '') && arg <= todayIso() ? arg : todayIso());
+      break;
+    case 'check':
+      renderCheck(main, /^\d{4}-\d{2}-\d{2}$/.test(arg || '') && arg <= todayIso() ? arg : todayIso());
+      break;
+    case 'sorter':
+      renderSorter(main, arg === 'result' ? 'result' : -1);
       break;
     case 'pattern':
       renderPattern(main);

@@ -1,0 +1,25 @@
+# Reda's Telegram bot (@Biduran_Sembuh_Bot). Nothing secret belongs in this file: the bot's token and the
+# webhook secret are Worker secrets (BOT_TOKEN, WEBHOOK_SECRET), set once with `wrangler secret put`.
+name = "reda-bot"
+main = "src/worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+# The desk: one Durable Object that is the bot's own store (SQLite, nobody else's tables in it) and its own
+# clock (an alarm every 5 minutes). The account's free plan has no cron trigger and no D1 database left, and
+# this way the bot needs neither.
+[[durable_objects.bindings]]
+name = "DESK"
+class_name = "Desk"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Desk"]
+
+# Workers AI: a typed question that the guide's fixed answers do not match is answered from the guide by a
+# model, and a voice note is turned into words (Whisper).
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true

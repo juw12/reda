@@ -6,6 +6,7 @@ import { t, L, lang, fmtDate } from '../i18n.js';
 import { esc, icon, toast, scaleMark, $, $$ } from '../ui.js';
 import { ribbon, redFlagsCard, scoreChip } from './parts.js';
 import { adviceText } from './care.js';
+import { reliefCard, botCard } from './check.js';
 
 export function todayIso() {
   return isoDate(new Date());
@@ -38,7 +39,7 @@ export function renderToday(main) {
       <section class="card checkin">
         <h2 class="card-title">${esc(t('greet'))}</h2>
         <p class="muted">${esc(t('streakNone'))}</p>
-        <a class="btn primary wide" href="#/log/${today}">${icon('plus', 18)} ${esc(t('checkinTitle'))}</a>
+        <a class="btn primary wide big" href="#/check/${today}">${icon('plus', 18)} ${esc(t('checkinTitle'))}</a>
       </section>`;
 
   const dose = plan && drug
@@ -66,6 +67,7 @@ export function renderToday(main) {
       </header>
       ${entry && needsEmergency(entry) ? emergencyBanner() : ''}
       ${checkin}
+      ${reliefCard()}
       <section class="card">
         <h2 class="card-title">${esc(t('week'))}</h2>
         ${ribbon(all, today)}
@@ -77,6 +79,7 @@ export function renderToday(main) {
         <p>${esc(adviceText(advice))}</p>
         <a class="link-row" href="#/care">${esc(t('tabCare'))} ${icon('chevron', 18)}</a>
       </section>
+      ${botCard()}
       ${redFlagsCard()}
       <p class="disclaimer">${esc(t('disclaimer'))}</p>
     </div>`;
