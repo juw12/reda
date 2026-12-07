@@ -10,14 +10,15 @@ simpler app.
 - [x] Freeze the rubric, score the baseline (v0 = Reda 1.0, no bot)
 - [x] Shared guide (js/guide.js): the allergy sorter, the questions people ask, relief, danger words; ID and EN
 - [x] Bot: Worker + its own store and clock in bot/ (start, check-in, medicine reminders, sorter, patterns, doctor summary, questions, photos, voice, danger, privacy)
-- [x] Bot checks (bot/tests/check.mjs, 465) and a made-up first week as a transcript (bot/tools/week.mjs)
+- [x] Bot checks (bot/tests/check.mjs, 467) and a made-up first week as a transcript (bot/tools/week.mjs)
 - [x] Deploy the bot (Cloudflare), set it up at Telegram, look at what Telegram holds
 - [x] App: guided check-in, plain words, large text, the sorter, the questions, the bot card
 - [x] App tests pass (tests/run_tests.py, 72), screenshots new
 - [x] /hone loop on bot + app (judges: two separate models; round 2 on gates only, see Scores)
 - [x] Found on the way: the repo was archived (unarchived); security audit (action pinned, SECURITY.md, Dependabot); checks at GitHub for every pull request
-- [ ] Ship: GitHub (PR, merge), four versions gate, findable gate
-- [ ] Ship: profile, portfolio, Obsidian note, Cairn
+- [x] Ship: GitHub (pull requests 2, 3, 4 merged; checks green), four versions gate PASS, findable 2 of 2 (the Pages sitemap now names the app's page; ReachPilot's Search pass was run)
+- [x] Ship: profile (juw12/juw12 df60711, Featured check passes), portfolio (juw12/projects pull request 170, sync-cards green, the card picture not made again), Obsidian (follow-up record and decision mac-0048 through cairn-memory), Cairn (the session's steps and its end)
+- [x] Found on the way: a message Telegram does not take is written down by its kind and shown by /look (pull request 4); Dependabot's first pull request (6 actions) merged after its checks
 
 ## Assumptions
 - Assumed: the bot lives in juw12/reda (bot/), as its own Worker (reda-bot) with its own store, not in
@@ -75,6 +76,13 @@ v0 is Reda 1.0: its screens' words, no bot.
 | 2 | v2 = v1 + the judges' fixes | 72/72 app, 465/465 bot, live | - | - | - | - | - | not scored | none: the free judges' daily limit was reached (5 models tried) | not run | yes, on gates only | "lupa minum obat" and "debu, tungau, bulu hewan" answered with sources; an estimate when 4 to 6 of 7 days are recorded; someone on CTM gets a "medicine was changed" button and a question for the doctor; each with its checks |
 
 The reported score is the lower judge's: v0 6.45 -> v1 8.70 (rubric v2). Round 2 claims no score.
+Gates at the end: G1 72/72, G2 467/467, G3 two taps (checked in both), G4 no typing (checked), G5 28 danger
+phrases (checked), G6 no dose advice and a source on every answer (checked), G7 delete empties the chat, no
+token in any file, audit clean, G8 live (Telegram sends to the Worker, no failed delivery, 8 commands; a made-up
+update went through and delete emptied the desk; the desk's alarm moved on by itself), G9 four versions PASS and
+findable 2 of 2. 9 of 9.
+Not checked: a real phone from Start to a reminder that rings (nobody has pressed Start yet); the model's
+answers and voice notes on real questions; many people at once.
 stop: done (gates pass, 8.70 >= 8.5). What the judges asked for and is not done: one record shared by bot
 and app (QUEUE.md).
 
