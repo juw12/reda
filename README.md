@@ -87,7 +87,7 @@ Reda gives general information, not a diagnosis. Up-dosing above one tablet a da
 ```bash
 python -m http.server 8000      # then open http://localhost:8000/?demo=1
 python tests/run_tests.py       # 72 checks: logic, flows, layout gates (needs playwright)
-node bot/tests/check.mjs        # 465 checks of the bot (Node 22.13 or newer, or Bun)
+node bot/tests/check.mjs        # 467 checks of the bot (Node 22.13 or newer, or Bun)
 node bot/tools/week.mjs         # a made-up first week of a patient with the bot, as text
 ```
 

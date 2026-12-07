@@ -58,4 +58,10 @@ CREATE TABLE IF NOT EXISTS reda_photos (
   PRIMARY KEY (chat, at)
 );
 CREATE INDEX IF NOT EXISTS reda_photos_to_ask ON reda_photos (asked, at);
+
+-- What went wrong last, by its kind: Telegram's own words for a message it did not take, never the message.
+CREATE TABLE IF NOT EXISTS reda_notes (
+  what TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `;

@@ -202,6 +202,27 @@ export function makeDesk(fetcher) {
       this.store = sqlStore(deskDb(state.storage.sql));
     }
 
+    // The bot's tools, with one thing added: a message Telegram did not take is written down (the method, the
+    // time and Telegram's own reason; never the message or who it was for), so it can be seen with /look.
+    tools() {
+      const tools = toolsOf(this.env, this.store, fetcher || fetch);
+      const send = tools.send;
+      tools.send = async (method, body) => {
+        const sent = await send(method, body);
+        if (!sent.ok && method !== 'answerCallbackQuery') {
+          this.state.storage.sql.exec("INSERT INTO reda_notes (what, value) VALUES ('last problem', ?) ON CONFLICT(what) DO UPDATE SET value = excluded.value",
+            JSON.stringify({ at: new Date().toISOString(), method, problem: String(sent.problem).slice(0, 160) })).toArray();
+        }
+        return sent;
+      };
+      return tools;
+    }
+
+    lastProblem() {
+      const row = this.state.storage.sql.exec("SELECT value FROM reda_notes WHERE what = 'last problem'").toArray()[0];
+      return row ? JSON.parse(row.value) : null;
+    }
+
     // The next round of the clock: the next full 5 minutes. Set whenever it is found missing.
     async wind() {
       if ((await this.state.storage.getAlarm()) === null) await this.state.storage.setAlarm(Math.floor(Date.now() / ROUND) * ROUND + ROUND);
@@ -210,10 +231,10 @@ export function makeDesk(fetcher) {
     async fetch(request) {
       const path = new URL(request.url).pathname;
       await this.wind();
-      if (path === '/count') return json({ ...(await this.store.count()), alarm: new Date(await this.state.storage.getAlarm()).toISOString() });
+      if (path === '/count') return json({ ...(await this.store.count()), alarm: new Date(await this.state.storage.getAlarm()).toISOString(), lastProblem: this.lastProblem() });
       if (path === '/update') {
         try {
-          await handle(JSON.parse(await request.text()), toolsOf(this.env, this.store, fetcher || fetch));
+          await handle(JSON.parse(await request.text()), this.tools());
         } catch (error) {
           // Logged by its kind only: never what a person wrote.
           console.error('an update could not be answered (' + (error && error.name) + ': ' + String(error && error.message).slice(0, 120) + ')');
@@ -226,7 +247,7 @@ export function makeDesk(fetcher) {
     // Every 5 minutes. Whatever happens in a round, the next one is set: the clock never stops by itself.
     async alarm() {
       try {
-        const said = await tick(toolsOf(this.env, this.store, fetcher || fetch));
+        const said = await tick(this.tools());
         if (said.med + said.check + said.sleep + said.photo + said.gone > 0) console.log('said: ' + JSON.stringify(said));
       } catch (error) {
         console.error('the clock failed (' + (error && error.name) + ': ' + String(error && error.message).slice(0, 120) + ')');
