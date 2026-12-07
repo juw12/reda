@@ -1,5 +1,6 @@
 // Patterns: weekly UAS7 trend, 28-day calendar, ranked triggers, history list.
 import { entries as entryStore } from '../store.js';
+import { sorterCard } from './check.js';
 import { rankFactors, weeklySeries, dailyScore, addDays, band } from '../logic.js';
 import { FACTOR_IDS, factorLabel, BAND_TEXT } from '../content.js';
 import { t, L, lang, fmtDate } from '../i18n.js';
@@ -92,6 +93,7 @@ export function renderPattern(main) {
         <h1>${esc(t('patternTitle'))}</h1>
         <p class="lead">${esc(t('patternIntro'))}</p>
       </header>
+      ${sorterCard()}
       <section class="card">
         <div class="row between"><h2 class="card-title">${esc(t('weeklyTrend'))}</h2><a class="btn ghost small-btn" href="#/report">${icon('doc', 16)} ${esc(t('reportBtn'))}</a></div>
         ${trendChart(all, today)}

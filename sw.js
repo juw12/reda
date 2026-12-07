@@ -1,18 +1,20 @@
 // Offline cache: app shell + reference photos. Network-first for HTML, cache-first for the rest.
-const VERSION = 'reda-v1.0.1';
+const VERSION = 'reda-v1.1.0';
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/style.css?v=1.0.0',
-  'js/app.js?v=1.0.0',
+  'css/style.css?v=1.1.0',
+  'js/app.js?v=1.1.0',
   'js/store.js',
   'js/i18n.js',
   'js/logic.js',
   'js/content.js',
+  'js/guide.js',
   'js/ui.js',
   'js/views/parts.js',
   'js/views/today.js',
+  'js/views/check.js',
   'js/views/pattern.js',
   'js/views/tests.js',
   'js/views/care.js',

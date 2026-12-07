@@ -1,5 +1,6 @@
 // Doctor report (print-friendly) + settings.
 import { entries as entryStore, plan as planStore, tests as testStore, prefs, exportAll, importAll, wipeAll } from '../store.js';
+import { botCard } from './check.js';
 import { isoDate, addDays, dailyScore, uas7, rankFactors, latestTests, currentStep, demoEntries } from '../logic.js';
 import { DRUGS, FACTOR_IDS, factorLabel, TESTS, SOURCES, PHOTOS, BAND_TEXT } from '../content.js';
 import { t, L, lang, fmtDate } from '../i18n.js';
@@ -125,7 +126,14 @@ export function renderSettings(main, onChange) {
             ${['auto', 'light', 'dark'].map((v) => `<label><input type="radio" name="theme" value="${v}" ${p.theme === v ? 'checked' : ''}><span>${esc(t(v === 'auto' ? 'themeAuto' : v === 'light' ? 'themeLight' : 'themeDark'))}</span></label>`).join('')}
           </div>
         </div>
+        <div class="field"><span>${esc(t('textSize'))}</span>
+          <div class="seg">
+            <label><input type="radio" name="size" value="normal" ${p.size === 'large' ? '' : 'checked'}><span>${esc(t('sizeNormal'))}</span></label>
+            <label><input type="radio" name="size" value="large" ${p.size === 'large' ? 'checked' : ''}><span>${esc(t('sizeLarge'))}</span></label>
+          </div>
+        </div>
       </section>
+      ${botCard()}
       <section class="card stack">
         <h2 class="card-title">${esc(t('backup'))}</h2>
         <button class="btn ghost" id="export">${icon('download', 18)} ${esc(t('exportJson'))}</button>
@@ -142,11 +150,11 @@ export function renderSettings(main, onChange) {
         <ul class="plain links">${SOURCES.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul>
         <h3 class="sub">${esc(t('credits'))}</h3>
         <ul class="plain links small">${Object.values(PHOTOS).map((ph) => `<li><a href="${ph.page}" target="_blank" rel="noopener">${esc(ph.author)}</a> · ${esc(ph.license)}</li>`).join('')}</ul>
-        <p class="muted small">Reda v1.0.0 · MIT · <a href="https://github.com/juw12/reda" target="_blank" rel="noopener">github.com/juw12/reda</a></p>
+        <p class="muted small">Reda v1.1.0 · MIT · <a href="https://github.com/juw12/reda" target="_blank" rel="noopener">github.com/juw12/reda</a></p>
       </section>
     </div>`;
 
-  main.querySelectorAll('input[name="lang"], input[name="theme"]').forEach((input) => {
+  main.querySelectorAll('input[name="lang"], input[name="theme"], input[name="size"]').forEach((input) => {
     input.addEventListener('change', () => {
       prefs.set({ [input.name]: input.value });
       onChange();

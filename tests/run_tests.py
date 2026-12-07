@@ -138,10 +138,10 @@ def logic_tests(page, base):
     check("demo data valid", r["demoDays"] >= 28 and r["demoValid"], r["demoDays"])
 
 
-ROUTES = ["#/", "#/log", "#/pattern", "#/tests", "#/tests/dermo", "#/tests/cold", "#/tests/heat", "#/look", "#/care", "#/report", "#/settings"]
+ROUTES = ["#/", "#/log", "#/check", "#/sorter", "#/sorter/result", "#/pattern", "#/tests", "#/tests/dermo", "#/tests/cold", "#/tests/heat", "#/look", "#/care", "#/report", "#/settings"]
 
 
-VIEWPORTS = ((390, 844, "phone"), (1280, 860, "desktop"))
+VIEWPORTS = ((390, 844, "phone"), (1280, 860, "desktop"), (390, 844, "phone-large"), (360, 640, "small-phone-large"))
 
 
 def gates(browser, base, shots, viewports=VIEWPORTS):
@@ -153,6 +153,12 @@ def gates(browser, base, shots, viewports=VIEWPORTS):
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.goto(base + "/index.html?demo=1#/")
         page.wait_for_selector(".ribbon")
+        if label.endswith("large"):
+            # The large-text setting, on the same screens: nothing may run off the side.
+            page.evaluate("localStorage.setItem('reda:v1:prefs', JSON.stringify({...JSON.parse(localStorage.getItem('reda:v1:prefs') || '{}'), size: 'large'}))")
+            page.reload()
+            page.wait_for_selector(".ribbon")
+            check(f"[{label}] large text is on", page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") >= 18)
         overflow = []
         small_text = []
         for route in ROUTES:
@@ -167,7 +173,7 @@ def gates(browser, base, shots, viewports=VIEWPORTS):
             }).map(el => el.className || el.tagName).slice(0, 3)""")
             if tiny:
                 small_text.append((route, tiny))
-            if shots:
+            if shots and not label.endswith("large"):
                 SHOTS.mkdir(parents=True, exist_ok=True)
                 name = route.replace("#/", "").replace("/", "-") or "today"
                 target = str(SHOTS / f"{label}-{name}.png")
@@ -199,12 +205,38 @@ def flows(browser, base):
     page.wait_for_selector(".checkin")
     check("today empty state offers log", page.locator(".checkin a.btn.primary").count() == 1)
 
-    page.click(".checkin a.btn.primary")
+    check("today: itching now is one tap away", page.locator("details.relief li").count() == 5)
+    check("today: the card that opens the Telegram bot", page.locator(".bot-card a[href^='https://t.me/Biduran_Sembuh_Bot']").count() == 1)
+    page.evaluate("location.hash = '#/log'")
     page.wait_for_selector("#log-form")
     page.click("button[type=submit]")
     check("save blocked without scores", page.locator("fieldset.need").count() == 1)
-    page.click("input[name=wheals][value='2'] + .choice-body")
-    page.click("input[name=itch][value='3'] + .choice-body")
+    page.evaluate("location.hash = '#/'")
+    page.wait_for_selector(".checkin")
+
+    # The guided check-in: one question a screen, nothing to type, saved after two taps.
+    page.click(".checkin a.btn.primary")
+    page.wait_for_selector("[data-wheals]")
+    check("guided check-in: one question, four large buttons, nothing to type",
+          page.locator(".big-choice").count() == 4 and page.locator("#main input, #main textarea, #main select").count() == 0)
+    small = page.evaluate("[...document.querySelectorAll('.big-choice')].filter(el => el.getBoundingClientRect().height < 60).length")
+    check("guided check-in: buttons at least 60px tall", small == 0, small)
+    page.click("[data-wheals='2']")
+    page.wait_for_selector("[data-itch]")
+    check("guided check-in: nothing is saved after one tap", page.evaluate("localStorage.getItem('reda:v1:entries')") in (None, "{}"))
+    page.click("[data-itch='3']")
+    page.wait_for_selector("#check-saved")
+    two_taps = list(page.evaluate("JSON.parse(localStorage.getItem('reda:v1:entries'))").values())[0]
+    check("guided check-in: saved after two taps", two_taps["wheals"] == 2 and two_taps["itch"] == 3, two_taps)
+    page.click("#check-swell")
+    page.wait_for_selector("[data-throat]")
+    page.click("[data-throat='0']")
+    page.wait_for_selector("#check-saved")
+    swollen = list(page.evaluate("JSON.parse(localStorage.getItem('reda:v1:entries'))").values())[0]
+    check("guided check-in: swelling kept, the throat asked about", swollen.get("angio") is True and swollen.get("throat") is False and page.locator("#check-swell").count() == 0, swollen)
+    page.click("#check-saved a[href^='#/log/']")
+    page.wait_for_selector("#log-form")
+    check("the full form opens with the two answers in it", page.locator("input[name=wheals][value='2']").is_checked() and page.locator("input[name=itch][value='3']").is_checked())
     page.click("label.chip:has(input[value='heat'])")
     page.fill("input[name=foods]", "nasi, udang")
     page.click("button[type=submit]")
@@ -222,8 +254,51 @@ def flows(browser, base):
     page.wait_for_selector(".card.emergency")
     check("red flag shows emergency banner", page.locator(".card.emergency a[href='tel:112']").count() == 1)
 
+    # A swollen throat from the guided check-in is the emergency card too.
+    page.evaluate("location.hash = '#/check'")
+    page.wait_for_selector("[data-wheals]")
+    page.click("[data-wheals='1']")
+    page.click("[data-itch='1']")
+    page.wait_for_selector("#check-saved")
+    page.evaluate("const all = JSON.parse(localStorage.getItem('reda:v1:entries')); for (const k in all) { all[k].angio = false; all[k].throat = false; } localStorage.setItem('reda:v1:entries', JSON.stringify(all)); location.hash = '#/'")
+    page.wait_for_selector(".checkin.done")
+    page.evaluate("location.hash = '#/check'")
+    page.wait_for_selector("[data-wheals]")
+    page.click("[data-wheals='1']")
+    page.click("[data-itch='1']")
+    page.click("#check-swell")
+    page.click("[data-throat='1']")
+    page.wait_for_selector(".card.emergency")
+    check("guided check-in: a swollen throat shows the emergency card", page.locator(".card.emergency a[href='tel:112']").count() == 1)
+
+    # Allergy or not: how long, seven yes/no questions, then what they point at.
+    page.evaluate("location.hash = '#/pattern'")
+    page.wait_for_selector(".sorter-card")
+    page.click(".sorter-card a.btn")
+    page.wait_for_selector("[data-chronic]")
+    page.click("[data-chronic='1']")
+    for index in range(7):
+        page.wait_for_selector(f"text=/(Step|Langkah) {index + 1} /")
+        page.click("[data-answer='y']" if index == 2 else "[data-answer='n']")
+    page.wait_for_selector("#sorter-result")
+    check("sorter: a yes on cold names cold hives, and says no allergy shows", page.locator("#sorter-result .suspect").count() == 1 and "old hives" in page.locator("#sorter-result").inner_text() and "does not show" in page.locator("#sorter-result").inner_text(), page.locator("#sorter-result").inner_text()[:200])
+    page.click("#sorter-again")
+    page.wait_for_selector("[data-chronic]")
+    page.click("[data-chronic='1']")
+    for index in range(7):
+        page.wait_for_selector(f"text=/(Step|Langkah) {index + 1} /")
+        page.click("[data-answer='n']")
+    page.wait_for_selector("#sorter-result")
+    check("sorter: all no and chronic says it is not a food allergy, and not their fault", "not a food allergy" in page.locator("#sorter-result").inner_text() and "not your fault" in page.locator("#sorter-result").inner_text())
+    page.evaluate("location.hash = '#/pattern'")
+    page.wait_for_selector(".sorter-card")
+    check("sorter: the card leads to the result once it is done", page.locator(".sorter-card a[href='#/sorter/result']").count() == 1)
+
     page.evaluate("location.hash = '#/care'")
     page.wait_for_selector("#plan-form")
+    check("care: 16 questions people ask, each with a source", page.locator(".faq details").count() == 16 and page.locator(".faq details a[href^='https://']").count() == 16)
+    page.click(".faq details >> nth=0 >> summary")
+    check("care: a question opens its answer", page.locator(".faq details[open] p").first.is_visible())
     page.select_option("select[name=drug]", "fexofenadine")
     page.click("#plan-form .seg label:has(input[value='2'])")
     check("up-dose warning appears", page.locator("#up-warn").is_visible())
@@ -263,6 +338,10 @@ def flows(browser, base):
     page.click(".seg label:has(input[value='dark'])")
     page.wait_for_timeout(100)
     check("dark theme applies", page.evaluate("document.documentElement.dataset.theme") == "dark")
+    page.click(".seg label:has(input[name=size][value='large'])")
+    page.wait_for_timeout(100)
+    check("large text applies", page.evaluate("document.documentElement.dataset.size") == "large" and page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") >= 18)
+    check("settings: the bot card is there too", page.locator(".bot-card").count() == 1)
     check("no page errors in flows", not errors, errors[:3])
     context.close()
 

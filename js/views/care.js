@@ -1,5 +1,6 @@
 // Care: medicine plan, guideline ladder with "you are here", weekly advice, avoid/comfort/don't, doctor prep.
 import { plan as planStore, entries as entryStore } from '../store.js';
+import { faqCard } from './check.js';
 import { currentStep, stepAdvice, adherence, isoDate } from '../logic.js';
 import { DRUGS, LADDER, AVOID, COMFORT, DONT, DOCTOR_TESTS, DOCTOR_QUESTIONS } from '../content.js';
 import { t, L } from '../i18n.js';
@@ -107,6 +108,7 @@ export function renderCare(main) {
         ${list(DOCTOR_QUESTIONS.map((x) => ({ id: x })))}
       </section>
       ${redFlagsCard()}
+      ${faqCard()}
       <p class="disclaimer">${esc(t('disclaimer'))}</p>
     </div>`;
 
