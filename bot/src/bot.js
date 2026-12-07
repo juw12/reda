@@ -209,6 +209,11 @@ async function weekly(tools, person, day) {
     lines.push(W.weekScore(week.sum, pick(BAND_WORDS[now], person)), now === 'free' || now === 'well' ? W.adviceGood : now === 'mild' ? W.adviceMild : W.adviceBad);
   } else {
     lines.push(W.weekCount(week.logged));
+    // Four to six days: an estimate from the days that are there, said as an estimate.
+    if (week.logged >= 4) {
+      const mean = week.sum / week.logged;
+      lines.push(W.weekGuess(number(mean, person), pick(BAND_WORDS[band(Math.round(mean * 7)).id], person)));
+    }
   }
   const yesterday = shiftDay(today, -1);
   const offer = day === today && !(entries[yesterday] && entries[yesterday].wheals !== null && entries[yesterday].wheals !== undefined) ? inline([[btn(W.alsoYesterday, 'cy')]]) : menuOf(person);
@@ -355,7 +360,7 @@ export async function doctorText(tools, person) {
   if (foods.length) lines.push(W.docFoods(foods.map(h).join(', ')));
   const photos = await tools.store.countPhotos(person.chat);
   if (photos) lines.push(W.docPhotos(photos));
-  lines.push('', W.docAsk, ...DOCTOR_QUESTIONS.slice(0, 3).map((question) => '• ' + h(pick(question, person))), '', W.docShow);
+  lines.push('', W.docAsk, ...(person.drug === 'CTM' ? ['• ' + W.docAskCtm] : []), ...DOCTOR_QUESTIONS.slice(0, 3).map((question) => '• ' + h(pick(question, person))), '', W.docShow);
   return lines.join('\n');
 }
 
@@ -709,6 +714,8 @@ export async function handle(incoming, tools) {
 
 // ---- The clock: every 5 minutes (the desk's alarm) ------------------------------------------------------
 const GONE = /blocked|deactivated|chat not found|user is deactivated/i;
+// The buttons under a tablet reminder. Someone on CTM, which the bot advised against, can say it was changed.
+const medButtons = (person, W, today) => inline([[btn(W.medTook, 'ok:' + today)], [btn(W.medSnooze, 'sn'), btn(W.medSkip, 'sk')], ...(person.drug === 'CTM' ? [[btn(W.medChanged, 'ed')]] : [])]);
 const PHOTO_FROM = 24 * 3600000;
 const PHOTO_TO = 36 * 3600000;
 
@@ -724,13 +731,13 @@ export async function tick(tools) {
     let sent = null;
     if (row.kind === 'snooze') {
       await tools.store.dropAlarm(row.chat, 'snooze', row.utc_min);
-      sent = await say(tools, person, W.medNow(address(person), person.drug), inline([[btn(W.medTook, 'ok:' + today)], [btn(W.medSnooze, 'sn'), btn(W.medSkip, 'sk')]]));
+      sent = await say(tools, person, W.medNow(address(person), person.drug), medButtons(person, W, today));
       said.med += 1;
     } else if (row.said === today) {
       continue;
     } else if (row.kind === 'med') {
       await tools.store.markAlarm(row.chat, 'med', row.utc_min, today);
-      sent = await say(tools, person, W.medNow(address(person), person.drug), inline([[btn(W.medTook, 'ok:' + today)], [btn(W.medSnooze, 'sn'), btn(W.medSkip, 'sk')]]));
+      sent = await say(tools, person, W.medNow(address(person), person.drug), medButtons(person, W, today));
       said.med += 1;
     } else if (row.kind === 'check') {
       await tools.store.markAlarm(row.chat, 'check', row.utc_min, today);

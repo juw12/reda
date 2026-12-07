@@ -56,7 +56,7 @@ check('seven sorter questions', SORTER.length === 7);
 for (const [typed, id] of [['apakah biduran menular?', 'contagious'], ['kok ga sembuh sembuh ya', 'why-long'], ['kenapa gatalnya malam terus', 'night'], ['makanan apa yang harus dipantang', 'food'],
   ['boleh mandi air hangat?', 'bath'], ['aman mandi?', 'bath'], ['minum cetirizine tiap hari bahaya ga buat ginjal', 'daily'], ['saya minum ctm', 'ctm'], ['boleh ga minum ctm terus tiap hari', 'ctm'], ['boleh minum cetirizine tiap hari?', 'daily'], ['obat racikan dari apotek', 'ctm'], ['sakit kepala boleh minum ibuprofen?', 'painkiller'],
   ['saya lagi hamil', 'pregnant'], ['anak saya biduran', 'child'], ['alergi dingin?', 'cold'], ['apa karena stres', 'stress'], ['kapan harus ke dokter', 'doctor'], ['suntik biduran itu apa', 'injection'],
-  ['is it contagious', 'contagious'], ['can I take a shower', 'bath'], ['I am pregnant', 'pregnant'], ['which foods to avoid', 'food']]) {
+  ['kalau lupa minum obat gimana', 'missed'], ['kalau kena debu gimana', 'dust'], ['apa karena bulu kucing', 'dust'], ['I forgot my tablet', 'missed'], ['is it contagious', 'contagious'], ['can I take a shower', 'bath'], ['I am pregnant', 'pregnant'], ['which foods to avoid', 'food']]) {
   const found = findAnswer(typed);
   check('typed question finds its answer: ' + typed, found && found.id === id, found && found.id);
 }
@@ -235,7 +235,7 @@ async function flows(kind, makeStore) {
 
   // The questions.
   await w.type('❓ Tanya');
-  check(name('ask: every question is a button'), w.lastButtons().length === FAQ.length);
+  check(name('ask: every question is a button'), w.lastButtons().length === FAQ.length && FAQ.length === 16);
   await w.tap('Apakah biduran menular?');
   check(name('ask: the answer with its source'), w.last().includes('Tidak. Biduran tidak menular') && w.last().includes('Sumber: Alodokter'));
   await w.type('boleh mandi ga ya');
@@ -296,7 +296,9 @@ async function flows(kind, makeStore) {
   await w.type('/obat');
   await w.tap('Ganti nama obat');
   await w.tap('CTM');
-  check(name('settings: CTM gets its note'), w.texts().slice(-2)[0].includes('CTM bikin kantuk') && (await w.store.person(1)).drug === 'CTM');
+  await w.type('/dokter');
+  check(name('doctor: someone on CTM gets the question about a non-drowsy tablet'), w.last().includes('Obat saya CTM. Adakah obat biduran yang tidak bikin kantuk'));
+  check(name('settings: CTM gets its note'), w.texts().some((text) => text.includes('CTM bikin kantuk')) && (await w.store.person(1)).drug === 'CTM');
   await w.type('/obat');
   await w.tap('Hentikan semua pengingat');
   const beforePaused = w.mark();
@@ -436,6 +438,24 @@ async function handleSticker(w) {
   check('patterns: too few days says how many are needed', fresh.last().includes('Baru 0 hari tercatat'));
   await fresh.type('/dokter');
   check('doctor: an empty record says how to fill it', fresh.last().includes('Belum ada hari yang dicatat'));
+}
+{
+  // Five of seven days: an estimate, said as one. And someone on CTM can say the medicine was changed.
+  const w = world();
+  await w.store.savePerson(1, { ready: 1, drug: 'CTM', since: 'chronic' });
+  for (const back of [1, 2, 4, 5]) await w.store.saveDay(1, new Date(Date.UTC(2026, 11, 7) - back * 86400000).toISOString().slice(0, 10), { wheals: 2, itch: 2 });
+  await w.type('/catat');
+  await w.tap('Sedang (20 sampai 50)');
+  await w.tap('Mengganggu, tapi masih');
+  await w.tap('Cukup');
+  check('record: five of seven days get an estimate, said as an estimate', w.last().includes('5 dari 7 hari tercatat') && w.last().includes('rata-rata 4,0 dari 6 per hari: kira-kira aktif berat') && w.last().includes('Ini perkiraan'), w.last());
+  await w.store.setAlarm(1, 'med', 780);
+  await w.until(20, 0);
+  check('clock: a reminder for CTM has a button for a changed medicine', w.lastButtons().some((button) => button.text.includes('Obatnya sudah diganti')) && w.lastButtons().length === 4);
+  await w.tap('Obatnya sudah diganti');
+  check('clock: that button asks which medicine it is now', w.last() === WORDS.id.askDrug);
+  await w.tap('Loratadine');
+  check('clock: the new medicine is kept', (await w.store.person(1)).drug === 'Loratadine' && w.last().includes('Loratadine'));
 }
 {
   // Voice: heard words are handled as typed words, danger included.

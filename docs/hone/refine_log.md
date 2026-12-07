@@ -8,19 +8,22 @@ simpler app.
 - [x] Research the patient's point of view, with sources (docs/research/patient-pov.md)
 - [x] Look at Reda 1.0 as a non-techy patient (docs/shots), list where it falls short
 - [x] Freeze the rubric, score the baseline (v0 = Reda 1.0, no bot)
-- [ ] Shared guide (js/guide.js): the allergy sorter, the 12 questions, relief, danger words; ID and EN
-- [ ] Bot: Worker + D1 in bot/ (start, check-in, medicine reminders, sorter, patterns, doctor summary, questions, photos, danger, privacy)
-- [ ] Bot checks (bot/tests/check.mjs) and a made-up first week as a transcript (bot/tools/week.mjs)
-- [ ] Deploy the bot (Cloudflare, its own store), set it up at Telegram, look at what Telegram holds
-- [ ] App: guided check-in, plain words, large text, the sorter, the questions, the bot card
-- [ ] App tests pass (tests/run_tests.py), screenshots new
-- [ ] /hone loop on bot + app (judge: a separate model)
-- [ ] Ship: GitHub (PR, merge, release), four versions gate, findable gate, security audit
+- [x] Shared guide (js/guide.js): the allergy sorter, the questions people ask, relief, danger words; ID and EN
+- [x] Bot: Worker + its own store and clock in bot/ (start, check-in, medicine reminders, sorter, patterns, doctor summary, questions, photos, voice, danger, privacy)
+- [x] Bot checks (bot/tests/check.mjs, 465) and a made-up first week as a transcript (bot/tools/week.mjs)
+- [x] Deploy the bot (Cloudflare), set it up at Telegram, look at what Telegram holds
+- [x] App: guided check-in, plain words, large text, the sorter, the questions, the bot card
+- [x] App tests pass (tests/run_tests.py, 72), screenshots new
+- [x] /hone loop on bot + app (judges: two separate models; round 2 on gates only, see Scores)
+- [x] Found on the way: the repo was archived (unarchived); security audit (action pinned, SECURITY.md, Dependabot); checks at GitHub for every pull request
+- [ ] Ship: GitHub (PR, merge), four versions gate, findable gate
 - [ ] Ship: profile, portfolio, Obsidian note, Cairn
 
 ## Assumptions
-- Assumed: the bot lives in juw12/reda (bot/), as its own Worker (reda-bot) with its own D1 store
-  (reda-store), not in juw12/bots. Reason: juw12/bots is built for one bot in one group of Juwen's with a
+- Assumed: the bot lives in juw12/reda (bot/), as its own Worker (reda-bot) with its own store, not in
+  juw12/bots. The store and the clock are one Durable Object: the account's free plan had no D1 database
+  (10 of 10) and no cron trigger (5 of 5) left. Tried first: a new D1 database (refused), the telebots
+  database with a cron trigger (the trigger was refused; the four empty tables made there were dropped). Reason: juw12/bots is built for one bot in one group of Juwen's with a
   link code; this bot is public, one chat per patient, and strangers' health notes do not belong in the store
   of Juwen's own bots. It shares the app's scoring and guide code, so both always say the same.
 - Assumed: Telegram, as asked and as the bot was made there. WhatsApp reaches more Indonesians (91.7% vs
@@ -30,6 +33,9 @@ simpler app.
 - Assumed: typed questions are answered from the guide by a model (Workers AI) only after the fixed answers
   did not match, with the danger words checked first, and marked as an automatic answer.
 - Assumed: the bot never names a dose to raise; it says what the guideline's next step is and "tanya dokter".
+- Assumed: juw12/reda was archived on 25 Nov 2026 (decision 0073: /hone skips archived repos). Juwen asked
+  for this app by name, so it is unarchived for this run (undo: gh repo archive juw12/reda --yes).
+- Assumed: a shared record between bot and app, and WhatsApp, are new features: QUEUE.md, not this run.
 - Assumed: "Sembuh" in the bot's name stays (Juwen's name for it); the bot's own words promise control, not a cure.
 
 ## Rubric v2 (frozen before building)
@@ -64,6 +70,13 @@ v0 is Reda 1.0: its screens' words, no bot.
 ## Scores
 | round | version | gates | C1 | C2 | C3 | C4 | C5 | weighted | judged by | pair | kept | what changed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | v0 Reda 1.0, no bot | 48/48 app checks; G3, G4, G8 fail (no two-tap record, a long form, no bot) | 6 / 7 | 6 / 6 | 8 / 8 | 5 / 5 | 8 / 9 | 6.45 / 6.85 | opencode hy4-flash-free / mimo-v2.6-flash-free, each in an empty folder | - | baseline | - |
+| 1 | v1 bot + guided app | 72/72 app, 449/449 bot, live | 9 / 8 | 9 / 9 | 10 / 9 | 10 / 9 | 10 / 9 | 9.45 / 8.70 | the same two | v1 wins both orders with both judges (4 of 4) | yes | the bot; guided check-in, sorter, questions, large text, plain words |
+| 2 | v2 = v1 + the judges' fixes | 72/72 app, 465/465 bot, live | - | - | - | - | - | not scored | none: the free judges' daily limit was reached (5 models tried) | not run | yes, on gates only | "lupa minum obat" and "debu, tungau, bulu hewan" answered with sources; an estimate when 4 to 6 of 7 days are recorded; someone on CTM gets a "medicine was changed" button and a question for the doctor; each with its checks |
+
+The reported score is the lower judge's: v0 6.45 -> v1 8.70 (rubric v2). Round 2 claims no score.
+stop: done (gates pass, 8.70 >= 8.5). What the judges asked for and is not done: one record shared by bot
+and app (QUEUE.md).
 
 ---
 

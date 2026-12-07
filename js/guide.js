@@ -11,6 +11,7 @@ export const SRC = {
   diet: { label: 'Jaros et al., Diet and chronic urticaria, 2019', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6936629/' },
   sleep: { label: 'Kherallah et al., CSU and sleep, systematic review 2026', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13493649/' },
   kemenkes: { label: 'Kemenkes: Penyebab biduran dan cara mengatasinya', url: 'https://keslan.kemkes.go.id/view_artikel/853/penyebab-biduran-dan-cara-mengatasinya' },
+  nhs: { label: 'NHS: How and when to take cetirizine', url: 'https://www.nhs.uk/medicines/cetirizine/how-and-when-to-take-cetirizine/' },
   alodokter: { label: 'Alodokter: Apakah biduran menular?', url: 'https://www.alodokter.com/apakah-biduran-menular-ini-jawabannya' },
 };
 
@@ -290,6 +291,26 @@ export const FAQ = [
       en: 'Ibuprofen, mefenamic acid, aspirin and diclofenac worsen hives in up to 1 in 4 people. Paracetamol is usually safer. If you take aspirin for your heart, do not stop on your own: ask your doctor first.',
     },
     keys: ['obat nyeri', 'sakit kepala', 'sakit gigi', 'ibuprofen', 'mefenamat', 'aspirin', 'diklofenak', 'parasetamol', 'paracetamol', 'painkiller', 'pain'],
+    src: 'g26',
+  },
+  {
+    id: 'missed',
+    q: { id: 'Bagaimana kalau lupa minum obat?', en: 'What if I forget a tablet?' },
+    a: {
+      id: 'Minum begitu ingat. Kalau sudah dekat waktu minum berikutnya, lewati saja yang terlupa dan lanjutkan seperti biasa. Jangan minum dobel untuk mengganti yang terlupa. Kalau sering lupa, nyalakan pengingat di sini.',
+      en: 'Take it as soon as you remember. If it is nearly time for the next one, skip the missed one and carry on as usual. Never take a double amount to make up for it. If you often forget, turn on the reminder here.',
+    },
+    keys: ['lupa', 'kelupaan', 'terlewat', 'telat minum', 'forgot', 'forget', 'missed', 'dobel', 'double'],
+    src: 'nhs',
+  },
+  {
+    id: 'dust',
+    q: { id: 'Apakah karena debu, tungau, atau bulu hewan?', en: 'Is it dust, mites or pet hair?' },
+    a: {
+      id: 'Pada biduran kronis, alergi terhadap debu, tungau, bulu hewan, serbuk sari atau jamur bukan penyebab yang dikenal, dan tes alergi untuk itu tidak dianjurkan sebagai pemeriksaan rutin. Kalau bentol selalu muncul dalam hitungan menit setelah menyentuh satu hal tertentu (misalnya seekor hewan), catat dan ceritakan ke dokter.',
+      en: 'In chronic hives, allergy to dust, mites, pet hair, pollen or mould is not a recognised cause, and allergy tests for them are not advised as routine. If wheals always appear within minutes of touching one particular thing (an animal, for instance), note it and tell your doctor.',
+    },
+    keys: ['debu', 'tungau', 'bulu', 'kucing', 'anjing', 'serbuk', 'jamur', 'kasur', 'dust', 'mite', 'mites', 'pet', 'cat', 'dog', 'pollen', 'mould', 'mold', 'tes alergi', 'allergy test'],
     src: 'g26',
   },
   {

@@ -39,7 +39,7 @@ async function tap(what) {
   show();
 }
 async function type(text) {
-  lines.push('SARI ' + (/^[📝😣🔎💊📄❓🚨]/u.test(text) ? 'taps the bottom button' : 'types') + ': ' + text);
+  lines.push(text === '/start' ? 'SARI presses START (the button Telegram shows when a bot is opened)' : 'SARI ' + (/^[📝😣🔎💊📄❓🚨]/u.test(text) ? 'taps the bottom button' : 'types') + ': ' + text);
   await w.type(text);
   show();
 }

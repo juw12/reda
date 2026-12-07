@@ -296,7 +296,7 @@ def flows(browser, base):
 
     page.evaluate("location.hash = '#/care'")
     page.wait_for_selector("#plan-form")
-    check("care: 14 questions people ask, each with a source", page.locator(".faq details").count() == 14 and page.locator(".faq details a[href^='https://']").count() == 14)
+    check("care: 16 questions people ask, each with a source", page.locator(".faq details").count() == 16 and page.locator(".faq details a[href^='https://']").count() == 16)
     page.click(".faq details >> nth=0 >> summary")
     check("care: a question opens its answer", page.locator(".faq details[open] p").first.is_visible())
     page.select_option("select[name=drug]", "fexofenadine")

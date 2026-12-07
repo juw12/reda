@@ -60,7 +60,7 @@ whoever holds the Cloudflare account.
 
 ## What was checked, and what was not
 
-- `node bot/tests/check.mjs`: 449 checks. Every flow runs on the real code against a stand-in for Telegram,
+- `node bot/tests/check.mjs`: 465 checks. Every flow runs on the real code against a stand-in for Telegram,
   once with the store in memory and once with the store's real SQL on SQLite: the first questions with taps
   only, two taps to a saved day, 28 danger phrases in both languages, reminders once and not twice, snooze,
   a week of silence, the sorter, patterns, the doctor's summary, questions, photos, voice, English, delete,
