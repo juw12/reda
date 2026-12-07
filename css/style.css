@@ -430,3 +430,7 @@ fieldset.need { border-color: var(--danger); }
 .links a, .muted a { overflow-wrap: anywhere; }
 .guided .stack { margin-top: 16px; }
 .guided .lead + .q-big { margin-top: 18px; }
+/* Three result buttons side by side run off a narrow screen with large text: they wrap, and words break. */
+.seg-btn { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+:root[data-size="large"] .seg .seg-btn { flex-basis: 100%; }
+:root[data-size="large"] .seg.three { grid-template-columns: 1fr; }
