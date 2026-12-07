@@ -41,7 +41,8 @@ curl https://<address>/look -H "X-Setup-Key: <the webhook secret>"
 
 `/setup` tells Telegram where the bot's messages go, sets the commands, the description and the picture, and
 starts the clock. `/look` says what Telegram holds (does it send here, anything waiting, the last failed
-delivery), how many people and days the desk keeps, and when the clock rings next.
+delivery), how many people and days the desk keeps, when the clock rings next, and the last message Telegram
+did not take (the method and Telegram's reason, never the words).
 
 ## What it keeps
 
@@ -60,7 +61,7 @@ whoever holds the Cloudflare account.
 
 ## What was checked, and what was not
 
-- `node bot/tests/check.mjs`: 465 checks. Every flow runs on the real code against a stand-in for Telegram,
+- `node bot/tests/check.mjs`: 467 checks. Every flow runs on the real code against a stand-in for Telegram,
   once with the store in memory and once with the store's real SQL on SQLite: the first questions with taps
   only, two taps to a saved day, 28 danger phrases in both languages, reminders once and not twice, snooze,
   a week of silence, the sorter, patterns, the doctor's summary, questions, photos, voice, English, delete,

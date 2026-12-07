@@ -496,6 +496,7 @@ async function handleSticker(w) {
   const env = { BOT_TOKEN: 'token', WEBHOOK_SECRET: 'secret-secret-secret' };
   const desk = new (makeDesk(fetcher))(state, env);
   env.DESK = { idFromName: (name) => name, get: () => ({ fetch: (request) => desk.fetch(request) }) };
+  const looked0 = () => desk.lastProblem();
   const post = (path, headers, body) => worker.fetch(new Request('https://reda-bot.example' + path, { method: 'POST', headers, body: body || '{}' }), env, null);
   const SECRET = { 'X-Telegram-Bot-Api-Secret-Token': 'secret-secret-secret' };
   check('worker: no secret, no entry', (await post('/tg', {})).status === 403);
@@ -520,6 +521,10 @@ async function handleSticker(w) {
   state.storage.setAlarm(null);
   await broken.alarm();
   check('desk: a round that fails still sets the next one', state.alarmAt() > Date.now());
+  check('desk: nothing went wrong so far', looked0() === null);
+  const refusing = new (makeDesk(async () => new Response(JSON.stringify({ ok: false, description: "Bad Request: can't parse entities" }), { status: 400 })))(state, env);
+  await refusing.fetch(new Request('https://desk/update', { method: 'POST', body: update('/bahaya') }));
+  check('desk: a message Telegram does not take is written down by its kind, without its words', looked0() && looked0().method === 'sendMessage' && looked0().problem.includes("can't parse entities") && !JSON.stringify(looked0()).includes('112'), JSON.stringify(looked0()));
   const bad = await desk.fetch(new Request('https://desk/update', { method: 'POST', body: 'not json' }));
   check('desk: an update it cannot read does not break it', bad.status === 200);
   check('worker: setup needs the key', (await post('/setup', {})).status === 403);
