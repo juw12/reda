@@ -23,3 +23,9 @@ binding = "AI"
 
 [observability]
 enabled = true
+
+# The clock is off since 20 Dec 2026: Juwen deleted @Biduran_Sembuh_Bot at @BotFather that day, so a round had
+# nobody to speak to. The desk's alarm finds it off, says nothing and sets no next round. What is kept stays.
+# To start it again: CLOCK = "on", a new BOT_TOKEN as the secret, deploy, then POST /setup.
+[vars]
+CLOCK = "off"

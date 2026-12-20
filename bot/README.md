@@ -1,5 +1,9 @@
 # Reda's Telegram bot
 
+**Stopped on 20 Dec 2026.** The bot was deleted at @BotFather that day; the Worker's clock is off (`CLOCK = "off"` in
+`wrangler.toml`: the desk's alarm says nothing and sets no next round). The code and what the desk kept stay, so it
+can be started again with a new token. The Reda app itself is not touched.
+
 [@Biduran_Sembuh_Bot](https://t.me/Biduran_Sembuh_Bot): the daily record, the reminders, the trigger search and
 the doctor's summary of Reda, for people who would rather tap a button in a chat than learn an app.
 What it does for a patient is in the [main README](../README.md#the-telegram-bot-biduran_sembuh_bot); a
