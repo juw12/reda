@@ -35,7 +35,7 @@ export async function deskSql() {
 export async function deskState() {
   const sql = await deskSql();
   let alarm = null;
-  return { storage: { sql, getAlarm: async () => alarm, setAlarm: async (at) => { alarm = at; } }, alarmAt: () => alarm };
+  return { storage: { sql, getAlarm: async () => alarm, setAlarm: async (at) => { alarm = at; }, deleteAlarm: async () => { alarm = null; } }, alarmAt: () => alarm };
 }
 
 export async function sqliteStore() {

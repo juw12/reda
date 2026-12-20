@@ -223,8 +223,15 @@ export function makeDesk(fetcher) {
       return row ? JSON.parse(row.value) : null;
     }
 
+    // The clock can be switched off: CLOCK = "off" (wrangler.toml). Juwen deleted the bot at @BotFather on
+    // 20 Dec 2026, so a round had nobody to speak to. What is kept stays; with CLOCK on again it winds itself.
+    clockOff() {
+      return String((this.env && this.env.CLOCK) || '').toLowerCase() === 'off';
+    }
+
     // The next round of the clock: the next full 5 minutes. Set whenever it is found missing.
     async wind() {
+      if (this.clockOff()) return;
       if ((await this.state.storage.getAlarm()) === null) await this.state.storage.setAlarm(Math.floor(Date.now() / ROUND) * ROUND + ROUND);
     }
 
@@ -244,8 +251,13 @@ export function makeDesk(fetcher) {
       return json({ problem: 'nothing here' }, 404);
     }
 
-    // Every 5 minutes. Whatever happens in a round, the next one is set: the clock never stops by itself.
+    // Every 5 minutes. Whatever happens in a round, the next one is set: the clock never stops by itself. Only
+    // CLOCK = "off" stops it: the round that finds it off says nothing and sets no next one.
     async alarm() {
+      if (this.clockOff()) {
+        await this.state.storage.deleteAlarm();
+        return;
+      }
       try {
         const said = await tick(this.tools());
         if (said.med + said.check + said.sleep + said.photo + said.gone > 0) console.log('said: ' + JSON.stringify(said));

@@ -522,6 +522,20 @@ async function handleSticker(w) {
   await broken.alarm();
   check('desk: a round that fails still sets the next one', state.alarmAt() > Date.now());
   check('desk: nothing went wrong so far', looked0() === null);
+  // The clock switched off (CLOCK = "off", 20 Dec 2026: the bot was deleted at @BotFather): a round says nothing
+  // and sets no next one, and nothing winds it again; on again, the next update winds it.
+  const offEnv = { ...env, CLOCK: 'off' };
+  const offState = await deskState();
+  const offDesk = new (makeDesk(fetcher))(offState, offEnv);
+  await offState.storage.setAlarm(Date.now() + 300000);
+  const offBefore = calls.length;
+  await offDesk.alarm();
+  check('desk: with the clock off a round says nothing and sets no next one', offState.alarmAt() === null && calls.length === offBefore);
+  await offDesk.fetch(new Request('https://desk/update', { method: 'POST', body: '{}' }));
+  check('desk: and an update does not wind it again', offState.alarmAt() === null);
+  const onDesk = new (makeDesk(fetcher))(offState, env);
+  await onDesk.fetch(new Request('https://desk/update', { method: 'POST', body: '{}' }));
+  check('desk: on again, the next update winds it', offState.alarmAt() > Date.now());
   const refusing = new (makeDesk(async () => new Response(JSON.stringify({ ok: false, description: "Bad Request: can't parse entities" }), { status: 400 })))(state, env);
   await refusing.fetch(new Request('https://desk/update', { method: 'POST', body: update('/bahaya') }));
   check('desk: a message Telegram does not take is written down by its kind, without its words', looked0() && looked0().method === 'sendMessage' && looked0().problem.includes("can't parse entities") && !JSON.stringify(looked0()).includes('112'), JSON.stringify(looked0()));
